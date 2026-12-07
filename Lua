@@ -1,0 +1,413 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local lp = Players.LocalPlayer
+local pg = lp:WaitForChild("PlayerGui")
+pcall(function() pg.BH:Destroy() end)
+
+local C1, C2, C3, CB, CG = Color3.fromRGB(7,12,22), Color3.fromRGB(14,21,36), Color3.fromRGB(20,32,56), Color3.fromRGB(0,195,255), Color3.fromRGB(150,245,255)
+local cfg = {
+	sp=16, spO=false, jp=50, jpO=false, ijO=false, fl=50, flO=false,
+	espO=false, godO=false, feO=false, tq="",
+	gi=12, giO=false, nrO=false, skO=false, stO=false, flg=120, flgO=false, spn=35, spnO=false,
+	hdO=false, hpO=false, bkO=false, ob=22, obO=false, ddO=false
+}
+
+local gui = Instance.new("ScreenGui", pg) gui.Name = "BH" gui.ResetOnSpawn = false
+local function rnd(o,r) pcall(function() local c=Instance.new("UICorner",o) c.CornerRadius=UDim.new(0,r) end) end
+
+local openB = Instance.new("TextButton", gui)
+openB.Size=UDim2.new(0,58,0,58) openB.Position=UDim2.new(0,12,0.25,0) openB.BackgroundColor3=C1 openB.Text="⚡B" openB.TextColor3=CG openB.Font=Enum.Font.GothamBlack openB.TextSize=24 openB.Visible=false rnd(openB,12)
+
+local main = Instance.new("Frame", gui)
+main.Size=UDim2.new(0,430,0,265) main.Position=UDim2.new(0.5,-215,0.5,-132) main.BackgroundColor3=C1 main.BorderSizePixel=0 main.Active=true main.Draggable=true rnd(main,8)
+
+local side = Instance.new("Frame", main) side.Size=UDim2.new(0,118,1,0) side.BackgroundColor3=C2 side.BorderSizePixel=0 rnd(side,8)
+local hl = Instance.new("TextLabel", side) hl.Size=UDim2.new(1,-8,0,28) hl.Position=UDim2.new(0,8,0,6) hl.BackgroundTransparency=1 hl.Text="⚡ BLACK HUB" hl.TextColor3=CG hl.TextXAlignment=Enum.TextXAlignment.Left hl.Font=Enum.Font.GothamBlack hl.TextSize=12
+
+local t1 = Instance.new("TextButton", side) t1.Size=UDim2.new(1,-12,0,30) t1.Position=UDim2.new(0,6,0,40) t1.BackgroundColor3=CB t1.Text="ระบบช่วยเล่น" t1.TextColor3=C1 t1.Font=Enum.Font.GothamBold t1.TextSize=11 rnd(t1,6)
+local t2 = Instance.new("TextButton", side) t2.Size=UDim2.new(1,-12,0,30) t2.Position=UDim2.new(0,6,0,75) t2.BackgroundColor3=C3 t2.Text="แปลงร่าง" t2.TextColor3=Color3.new(1,1,1) t2.Font=Enum.Font.GothamBold t2.TextSize=11 rnd(t2,6)
+local t3 = Instance.new("TextButton", side) t3.Size=UDim2.new(1,-12,0,30) t3.Position=UDim2.new(0,6,0,110) t3.BackgroundColor3=C3 t3.Text="แกล้งคน" t3.TextColor3=Color3.new(1,1,1) t3.Font=Enum.Font.GothamBold t3.TextSize=11 rnd(t3,6)
+
+local topT = Instance.new("TextLabel", main) topT.Size=UDim2.new(1,-160,0,30) topT.Position=UDim2.new(0,126,0,2) topT.BackgroundTransparency=1 topT.Text="ระบบช่วยเล่น" topT.TextColor3=Color3.new(1,1,1) topT.TextXAlignment=Enum.TextXAlignment.Left topT.Font=Enum.Font.GothamBold topT.TextSize=12
+local xB = Instance.new("TextButton", main) xB.Size=UDim2.new(0,24,0,24) xB.Position=UDim2.new(1,-30,0,5) xB.BackgroundColor3=CB xB.Text="X" xB.TextColor3=C1 xB.Font=Enum.Font.GothamBlack xB.TextSize=13 rnd(xB,5)
+xB.MouseButton1Click:Connect(function() main.Visible=false openB.Visible=true end)
+openB.MouseButton1Click:Connect(function() main.Visible=true openB.Visible=false end)
+
+local function mkSc(vis, h)
+	local s = Instance.new("ScrollingFrame", main) s.Size=UDim2.new(1,-128,1,-36) s.Position=UDim2.new(0,124,0,32) s.BackgroundTransparency=1 s.BorderSizePixel=0 s.ScrollBarThickness=3 s.ScrollBarImageColor3=CB s.CanvasSize=UDim2.new(0,0,0,h) s.Visible=vis
+	local l = Instance.new("UIListLayout", s) l.Padding=UDim.new(0,5) l.SortOrder=Enum.SortOrder.LayoutOrder return s
+end
+local s1, s2, s3 = mkSc(true, 460), mkSc(false, 260), mkSc(false, 480)
+
+local function setTab(idx)
+	s1.Visible = (idx == 1)
+	s2.Visible = (idx == 2)
+	s3.Visible = (idx == 3)
+	local names = {"ระบบช่วยเล่น", "แปลงร่าง", "แกล้งคน"}
+	topT.Text = names[idx]
+	local btns = {t1, t2, t3}
+	for i, b in ipairs(btns) do
+		b.BackgroundColor3 = (i == idx) and CB or C3
+		b.TextColor3 = (i == idx) and C1 or Color3.new(1,1,1)
+	end
+end
+
+t1.MouseButton1Click:Connect(function() setTab(1) end)
+t2.MouseButton1Click:Connect(function() setTab(2) end)
+t3.MouseButton1Click:Connect(function() setTab(3) end)
+
+local function addRow(sc, txt, hasBox, def, onC, onT, ord)
+	local f = Instance.new("Frame", sc) f.Size=UDim2.new(1,-4,0,42) f.BackgroundColor3=C3 f.BorderSizePixel=0 f.LayoutOrder=ord or 0 rnd(f,6)
+	local l = Instance.new("TextLabel", f) l.Size=UDim2.new(0.55,0,1,0) l.Position=UDim2.new(0,8,0,0) l.BackgroundTransparency=1 l.Text=txt l.TextColor3=Color3.new(1,1,1) l.TextXAlignment=Enum.TextXAlignment.Left l.Font=Enum.Font.GothamBold l.TextSize=11
+	local bx
+	if hasBox then
+		bx = Instance.new("TextBox", f) bx.Size=UDim2.new(0,52,0,22) bx.Position=UDim2.new(1,-102,0.5,-11) bx.BackgroundColor3=C1 bx.Text=tostring(def) bx.TextColor3=CB bx.Font=Enum.Font.GothamBold bx.TextSize=11 rnd(bx,4)
+		bx.FocusLost:Connect(function() onC(tonumber(bx.Text) or def) end)
+	end
+	local on = false
+	local sw = Instance.new("TextButton", f) sw.Size=UDim2.new(0,38,0,22) sw.Position=UDim2.new(1,-44,0.5,-11) sw.BackgroundColor3=Color3.fromRGB(40,50,72) sw.Text="OFF" sw.TextColor3=Color3.new(1,1,1) sw.Font=Enum.Font.GothamBold sw.TextSize=9 rnd(sw,6)
+	sw.MouseButton1Click:Connect(function()
+		if bx and onC then onC(tonumber(bx.Text) or def) end
+		on = not on sw.BackgroundColor3 = on and CB or Color3.fromRGB(40,50,72) sw.Text = on and "ON" or "OFF" onT(on)
+	end)
+end
+
+-- แท็บ 1: ระบบช่วยเล่น
+addRow(s1,"1. วิ่งเร็ว (5-5000)",true,16,function(v) cfg.sp=v end,function(o) cfg.spO=o end,1)
+addRow(s1,"2. กระโดดสูง (5-500)",true,50,function(v) cfg.jp=v end,function(o) cfg.jpO=o end,2)
+addRow(s1,"3. กระโดดไม่จำกัด",false,0,nil,function(o) cfg.ijO=o end,3)
+addRow(s1,"4. บินตามกล้อง (1-200)",true,50,function(v) cfg.fl=v end,function(o) cfg.flO=o end,4)
+addRow(s1,"6. มองทะลุผู้เล่น",false,0,nil,function(o) cfg.espO=o end,5)
+addRow(s1,"7. อมตะ (บางแมพ)",false,0,nil,function(o) cfg.godO=o end,6)
+addRow(s1,"8. กด E 0.01 วิ",false,0,nil,function(o) cfg.feO=o pcall(function() for _,d in ipairs(workspace:GetDescendants()) do if d:IsA("ProximityPrompt") then d.HoldDuration = o and 0.01 or 1 end end end) end,7)
+UIS.JumpRequest:Connect(function() if cfg.ijO then local h=lp.Character and lp.Character:FindFirstChildOfClass("Humanoid") if h then h:ChangeState(Enum.HumanoidStateType.Jumping) end end end)
+
+local function getT()
+	local q = string.lower(cfg.tq or "")
+	for _,p in ipairs(Players:GetPlayers()) do
+		if p ~= lp and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+			if q == "" or string.find(string.lower(p.Name), q, 1, true) then return p end
+		end
+	end
+end
+
+local function playGiantFx(pos, sc)
+	pcall(function()
+		local f = Instance.new("Folder", workspace) f.Name = "BH_GiantFX"
+		local ring = Instance.new("Part", f)
+		ring.Shape = Enum.PartType.Cylinder ring.Anchored = true ring.CanCollide = false
+		ring.Material = Enum.Material.Neon ring.Color = CB ring.Transparency = 0.25
+		ring.Size = Vector3.new(1.2, 6, 6)
+		ring.CFrame = CFrame.new(pos - Vector3.new(0,2,0)) * CFrame.Angles(0,0,math.rad(90))
+		local beam = Instance.new("Part", f)
+		beam.Anchored = true beam.CanCollide = false
+		beam.Material = Enum.Material.Neon beam.Color = CG beam.Transparency = 0.2
+		beam.Size = Vector3.new(sc*0.8, sc*8, sc*0.8)
+		beam.CFrame = CFrame.new(pos + Vector3.new(0, sc*3.5, 0))
+		task.spawn(function()
+			for i = 1, 14 do
+				local t = i / 14
+				ring.Size = Vector3.new(1.2, 6 + (sc*6*t), 6 + (sc*6*t))
+				ring.Transparency = 0.25 + (0.75*t)
+				beam.Transparency = 0.2 + (0.8*t)
+				local cam = workspace.CurrentCamera
+				if cam then cam.CFrame = cam.CFrame * CFrame.new((math.random()-0.5)*0.4, (math.random()-0.5)*0.4, 0) end
+				task.wait(0.03)
+			end
+			f:Destroy()
+		end)
+	end)
+end
+
+-- ระบบแปลงร่างเป็นนารูโตะ / ซาซึเกะ รองรับทั้ง R6 และ R15 (จัดรูปทรงผมแฉก + ผ้าคาดหน้าผาก + ชุด)
+local morphFolder = nil
+local savedColors = {}
+
+local function isR15(hm)
+	return hm and hm.RigType == Enum.HumanoidRigType.R15
+end
+
+local function clearMorphParts()
+	pcall(function()
+		if morphFolder then morphFolder:Destroy() morphFolder = nil end
+		local c = lp.Character
+		if c then
+			for part, col in pairs(savedColors) do
+				if part and part.Parent and part:IsA("BasePart") then
+					part.Color = col
+				end
+			end
+		end
+		savedColors = {}
+	end)
+end
+
+local function weldPart(part, targetPart, offsetCF)
+	part.Massless = true
+	part.CanCollide = false
+	part.Anchored = false
+	part.CFrame = targetPart.CFrame * offsetCF
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = targetPart
+	w.Part1 = part
+	w.Parent = part
+end
+
+local function mkSpike(parent, targetPart, hairColor, cf, len)
+	local p = Instance.new("Part")
+	p.Shape = Enum.PartType.Wedge
+	p.Size = Vector3.new(0.24, len or 0.55, 0.26)
+	p.Color = hairColor
+	p.Material = Enum.Material.SmoothPlastic
+	p.Parent = parent
+	weldPart(p, targetPart, cf)
+end
+
+local function applyCharacterMorph(mode)
+	clearMorphParts()
+	local c = lp.Character
+	if not c then return end
+	local hm = c:FindFirstChildOfClass("Humanoid")
+	local head = c:FindFirstChild("Head")
+	local r15Rig = isR15(hm)
+	local torso = r15Rig and (c:FindFirstChild("UpperTorso") or c:FindFirstChild("Torso")) or c:FindFirstChild("Torso")
+	local rt = c:FindFirstChild("HumanoidRootPart")
+
+	pcall(function()
+		if mode == "naruto" or mode == "sasuke" then
+			morphFolder = Instance.new("Folder")
+			morphFolder.Name = "BH_MorphModel"
+			morphFolder.Parent = c
+
+			local isNaruto = (mode == "naruto")
+			local hairColor = isNaruto and Color3.fromRGB(255, 212, 35) or Color3.fromRGB(20, 22, 32)
+			local jacketColor = isNaruto and Color3.fromRGB(255, 110, 0) or Color3.fromRGB(240, 244, 255)
+			local bandColor = Color3.fromRGB(32, 62, 140)
+
+			for _, d in ipairs(c:GetDescendants()) do
+				if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and not d:IsDescendantOf(morphFolder) then
+					if d.Name == "Head" then
+						savedColors[d] = d.Color
+						d.Color = Color3.fromRGB(255, 206, 160)
+					elseif string.find(d.Name, "Torso") or string.find(d.Name, "Arm") or string.find(d.Name, "Hand") then
+						savedColors[d] = d.Color
+						d.Color = jacketColor
+					elseif string.find(d.Name, "Leg") or string.find(d.Name, "Foot") then
+						savedColors[d] = d.Color
+						d.Color = isNaruto and Color3.fromRGB(255, 110, 0) or Color3.fromRGB(28, 32, 48)
+					end
+				end
+			end
+
+			if head then
+				local s = r15Rig and 1.0 or 1.05
+				local cap = Instance.new("Part")
+				cap.Shape = Enum.PartType.Ball
+				cap.Size = Vector3.new(1.26 * s, 0.72 * s, 1.26 * s)
+				cap.Color = hairColor
+				cap.Material = Enum.Material.SmoothPlastic
+				cap.Parent = morphFolder
+				weldPart(cap, head, CFrame.new(0, 0.34 * s, 0.04))
+
+				-- แฉกผมรอบศีรษะให้ดูเป็นทรงผมนินจา
+				local spikeConfigs = isNaruto and {
+					{CFrame.new(0, 0.78 * s, 0.12 * s) * CFrame.Angles(math.rad(-25), 0, 0), 0.65},
+					{CFrame.new(-0.35 * s, 0.72 * s, 0.05 * s) * CFrame.Angles(math.rad(-18), 0, math.rad(28)), 0.58},
+					{CFrame.new(0.35 * s, 0.72 * s, 0.05 * s) * CFrame.Angles(math.rad(-18), 0, math.rad(-28)), 0.58},
+					{CFrame.new(-0.42 * s, 0.52 * s, -0.35 * s) * CFrame.Angles(math.rad(15), 0, math.rad(35)), 0.52},
+					{CFrame.new(0.42 * s, 0.52 * s, -0.35 * s) * CFrame.Angles(math.rad(15), 0, math.rad(-35)), 0.52},
+					{CFrame.new(-0.22 * s, 0.48 * s, -0.58 * s) * CFrame.Angles(math.rad(35), 0, math.rad(12)), 0.45},
+					{CFrame.new(0.22 * s, 0.48 * s, -0.58 * s) * CFrame.Angles(math.rad(35), 0, math.rad(-12)), 0.45}
+				} or {
+					{CFrame.new(-0.36 * s, 0.68 * s, -0.38 * s) * CFrame.Angles(math.rad(22), 0, math.rad(32)), 0.62},
+					{CFrame.new(0.36 * s, 0.68 * s, -0.38 * s) * CFrame.Angles(math.rad(22), 0, math.rad(-32)), 0.62},
+					{CFrame.new(-0.45 * s, 0.42 * s, -0.45 * s) * CFrame.Angles(math.rad(25), 0, math.rad(45)), 0.55},
+					{CFrame.new(0.45 * s, 0.42 * s, -0.45 * s) * CFrame.Angles(math.rad(25), 0, math.rad(-45)), 0.55},
+					{CFrame.new(0, 0.74 * s, 0.08 * s) * CFrame.Angles(math.rad(-20), 0, 0), 0.52}
+				}
+
+				for _, scfg in ipairs(spikeConfigs) do
+					mkSpike(morphFolder, head, hairColor, scfg[1], scfg[2])
+				end
+
+				local band = Instance.new("Part")
+				band.Size = Vector3.new(1.3 * s, 0.22 * s, 1.3 * s)
+				band.Color = bandColor
+				band.Material = Enum.Material.SmoothPlastic
+				band.Parent = morphFolder
+				weldPart(band, head, CFrame.new(0, 0.26 * s, 0))
+
+				local plate = Instance.new("Part")
+				plate.Size = Vector3.new(0.46 * s, 0.17 * s, 0.08)
+				plate.Color = Color3.fromRGB(195, 205, 220)
+				plate.Material = Enum.Material.Metal
+				plate.Parent = morphFolder
+				weldPart(plate, head, CFrame.new(0, 0.26 * s, -0.65 * s))
+			end
+
+			if torso then
+				local yOff = r15Rig and 0.42 or 0.82
+				local collar = Instance.new("Part")
+				collar.Size = Vector3.new(2.06, 0.28, 1.12)
+				collar.Color = isNaruto and Color3.fromRGB(22, 24, 30) or Color3.fromRGB(35, 50, 125)
+				collar.Material = Enum.Material.SmoothPlastic
+				collar.Parent = morphFolder
+				weldPart(collar, torso, CFrame.new(0, yOff, 0))
+			end
+
+			if hm then
+				hm.WalkSpeed = isNaruto and 75 or 85
+				hm.UseJumpPower = true
+				hm.JumpPower = isNaruto and 110 or 115
+			end
+		elseif hm then
+			hm.WalkSpeed = cfg.spO and cfg.sp or 16
+			hm.JumpPower = cfg.jpO and cfg.jp or 50
+		end
+
+		if rt and rt.Parent then
+			rt.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+		end
+	end)
+end
+
+-- แท็บ 2: แปลงร่าง
+addRow(s2,"1. ยักษ์เท่าตึก (2-40)",true,12,function(v) cfg.gi=v end,function(o)
+	cfg.giO=o
+	pcall(function()
+		local c=lp.Character local rt=c and c:FindFirstChild("HumanoidRootPart")
+		if rt then playGiantFx(rt.Position, o and cfg.gi or 6) end
+		if c and c.ScaleTo then c:ScaleTo(o and cfg.gi or 1) end
+		lp.CameraMaxZoomDistance = o and (cfg.gi*25) or 128
+	end)
+end,1)
+
+addRow(s2,"2. แปลงร่างเป็นนารูโตะ",false,0,nil,function(o)
+	cfg.nrO = o
+	if o then
+		cfg.skO = false
+		applyCharacterMorph("naruto")
+	elseif not cfg.skO then
+		applyCharacterMorph("reset")
+	end
+end,2)
+
+addRow(s2,"3. แปลงร่างเป็นซาซึเกะ",false,0,nil,function(o)
+	cfg.skO = o
+	if o then
+		cfg.nrO = false
+		applyCharacterMorph("sasuke")
+	elseif not cfg.nrO then
+		applyCharacterMorph("reset")
+	end
+end,3)
+
+-- ยกแขนชูขึ้นฟ้า 2 ข้าง (รองรับทั้ง R15 และ R6)
+local savedJoints = {}
+local function setArmsUp(ch, up)
+	if not ch then return end
+	pcall(function()
+		local r15R = ch:FindFirstChild("RightShoulder", true)
+		local r15L = ch:FindFirstChild("LeftShoulder", true)
+		if r15R and r15R:IsA("Motor6D") and r15R.Part0 and r15R.Part0.Name == "UpperTorso" then
+			if up then
+				if not savedJoints[r15R] then savedJoints[r15R] = r15R.C0 end
+				if not savedJoints[r15L] then savedJoints[r15L] = r15L.C0 end
+				r15R.C0 = savedJoints[r15R] * CFrame.Angles(math.rad(165), 0, math.rad(-15))
+				r15L.C0 = savedJoints[r15L] * CFrame.Angles(math.rad(165), 0, math.rad(15))
+			else
+				if savedJoints[r15R] then r15R.C0 = savedJoints[r15R] savedJoints[r15R] = nil end
+				if savedJoints[r15L] then r15L.C0 = savedJoints[r15L] savedJoints[r15L] = nil end
+			end
+		else
+			local torso = ch:FindFirstChild("Torso")
+			local r6R = torso and torso:FindFirstChild("Right Shoulder")
+			local r6L = torso and torso:FindFirstChild("Left Shoulder")
+			if r6R and r6L then
+				if up then
+					if not savedJoints[r6R] then savedJoints[r6R] = r6R.C0 end
+					if not savedJoints[r6L] then savedJoints[r6L] = r6L.C0 end
+					r6R.C0 = savedJoints[r6R] * CFrame.Angles(0, 0, math.rad(165))
+					r6L.C0 = savedJoints[r6L] * CFrame.Angles(0, 0, math.rad(-165))
+				else
+					if savedJoints[r6R] then r6R.C0 = savedJoints[r6R] savedJoints[r6R] = nil end
+					if savedJoints[r6L] then r6L.C0 = savedJoints[r6L] savedJoints[r6L] = nil end
+				end
+			end
+		end
+	end)
+end
+
+-- แท็บ 3: แกล้งคน
+local tf = Instance.new("TextBox", s3) tf.Size=UDim2.new(1,-4,0,28) tf.BackgroundColor3=C1 tf.PlaceholderText="พิมพ์ชื่อเป้าหมาย (ว่าง=สุ่ม)" tf.TextColor3=CB tf.Font=Enum.Font.GothamBold tf.TextSize=11 tf.LayoutOrder=0
+tf:GetPropertyChangedSignal("Text"):Connect(function() cfg.tq=tf.Text end)
+
+addRow(s3,"1. เด้าคน",false,0,nil,function(o)
+	cfg.ddO=o
+	setArmsUp(lp.Character, o)
+end,1)
+addRow(s3,"2. วาปเกาะผู้เล่น",false,0,nil,function(o) cfg.stO=o end,2)
+addRow(s3,"3. พุ่งชน/เหวี่ยง",true,120,function(v) cfg.flg=v end,function(o) cfg.flgO=o end,3)
+addRow(s3,"4. หมุนตัวปั่น",true,35,function(v) cfg.spn=v end,function(o) cfg.spnO=o end,4)
+addRow(s3,"5. เกาะหัวเป้าหมาย",false,0,nil,function(o) cfg.hdO=o end,5)
+addRow(s3,"6. เด้งดึ๋งรัวๆ",false,0,nil,function(o) cfg.hpO=o end,6)
+addRow(s3,"7. บังหน้าขวางทาง",false,0,nil,function(o) cfg.bkO=o end,7)
+addRow(s3,"8. โคจรรอบเป้าหมาย",true,22,function(v) cfg.ob=v end,function(o) cfg.obO=o end,8)
+
+local bv, bg, bav
+local clock = 0
+RunService.RenderStepped:Connect(function(dt)
+	pcall(function()
+		clock += dt
+		local c=lp.Character local hm=c and c:FindFirstChildOfClass("Humanoid") local rt=c and c:FindFirstChild("HumanoidRootPart")
+		if hm then
+			if cfg.skO then
+				hm.WalkSpeed = 85
+				hm.UseJumpPower = true
+				hm.JumpPower = 115
+			elseif cfg.nrO then
+				hm.WalkSpeed = 75
+				hm.UseJumpPower = true
+				hm.JumpPower = 110
+			else
+				if cfg.spO then hm.WalkSpeed=cfg.sp end
+				if cfg.jpO then hm.UseJumpPower=true hm.JumpPower=cfg.jp end
+			end
+			if cfg.godO then hm:SetStateEnabled(Enum.HumanoidStateType.Dead,false) hm.MaxHealth=1e6 hm.Health=1e6 end
+		end
+		if cfg.flO and rt and hm then
+			if not bv then hm.PlatformStand=true bv=Instance.new("BodyVelocity",rt) bv.MaxForce=Vector3.new(1e5,1e5,1e5) bg=Instance.new("BodyGyro",rt) bg.MaxTorque=Vector3.new(1e5,1e5,1e5) end
+			local cam=workspace.CurrentCamera local d=hm.MoveDirection
+			local f=d:Dot(Vector3.new(cam.CFrame.LookVector.X,0,cam.CFrame.LookVector.Z).Unit)
+			bv.Velocity = d.Magnitude>0.05 and (cam.CFrame.LookVector * f * cfg.fl) or Vector3.new(0,0,0)
+			bg.CFrame = cam.CFrame
+		elseif bv then bv:Destroy() bg:Destroy() bv,bg=nil,nil if hm then hm.PlatformStand=false end end
+
+		if rt then
+			if cfg.spnO then if not bav then bav=Instance.new("BodyAngularVelocity",rt) bav.MaxTorque=Vector3.new(0,1e6,0) end bav.AngularVelocity=Vector3.new(0,cfg.spn,0) elseif bav then bav:Destroy() bav=nil end
+			local t=getT() local tr=t and t.Character and t.Character:FindFirstChild("HumanoidRootPart")
+			if tr then
+				if cfg.ddO then
+					setArmsUp(c, true)
+					local step = math.floor(clock * 10) % 2
+					local zOff = (step == 0) and 1.2 or 4.5
+					rt.CFrame = CFrame.lookAt((tr.CFrame * CFrame.new(0, 0, zOff)).Position, tr.Position)
+				end
+				if cfg.stO then rt.CFrame = tr.CFrame * CFrame.new(0,0.5,2.5) end
+				if cfg.flgO then rt.Velocity = ((tr.Position-rt.Position).Unit * cfg.flg) + Vector3.new(0,cfg.flg*0.25,0) end
+				if cfg.hdO then rt.CFrame = tr.CFrame * CFrame.new(0,5.5,0) end
+				if cfg.hpO then
+					rt.CFrame = tr.CFrame * CFrame.new(0,0,2.5)
+					if hm and math.floor(clock*8)%2==0 then hm:ChangeState(Enum.HumanoidStateType.Jumping) end
+				end
+				if cfg.bkO then rt.CFrame = tr.CFrame * CFrame.new(0,0,-4.5) end
+				if cfg.obO then
+					local ang = clock * (cfg.ob * 0.25)
+					local pos = tr.Position + Vector3.new(math.cos(ang)*6, 1, math.sin(ang)*6)
+					rt.CFrame = CFrame.lookAt(pos, tr.Position)
+				end
+			end
+		end
+	end)
+end)
